@@ -310,11 +310,22 @@
 
     <div class="field">
       <label for="remain">
-        <span>剩餘羽毛球</span>
-        <small>新筒以 11 個計</small>
+        <span>第一筒剩餘</span>
+        <small>新筒 11 個</small>
       </label>
       <div class="input-wrap" id="remainWrap">
         <input id="remain" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="11" autocomplete="off">
+        <span class="suffix">個</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="remain2">
+        <span>第二筒剩餘</span>
+        <small>新筒 6 個</small>
+      </label>
+      <div class="input-wrap" id="remain2Wrap">
+        <input id="remain2" type="number" inputmode="numeric" min="0" max="6" step="1" value="6" autocomplete="off">
         <span class="suffix">個</span>
       </div>
     </div>
@@ -351,7 +362,9 @@
 
 <script>
 (function () {
-  const START_COUNT = 11;      // 以 11 個減剩餘
+  const START_COUNT = 11;      // 第一筒以 11 個減剩餘
+  const SECOND_COUNT = 6;      // 第二筒有 6 個波
+  const DEFAULT_SECOND = 6;    // 第二筒剩餘預設
   const PLAYERS = 6;
   const HOURS = 2;             // 2 小時場
   const DEFAULT_PRICE = 19;    // 每個波預設價錢
@@ -360,9 +373,11 @@
   const priceEl = document.getElementById('price');
   const courtEl = document.getElementById('court');
   const remainEl = document.getElementById('remain');
+  const remain2El = document.getElementById('remain2');
   const priceWrap = document.getElementById('priceWrap');
   const courtWrap = document.getElementById('courtWrap');
   const remainWrap = document.getElementById('remainWrap');
+  const remain2Wrap = document.getElementById('remain2Wrap');
   const errorEl = document.getElementById('error');
 
   const resultEl = document.getElementById('result');
@@ -390,10 +405,12 @@
   function update() {
     priceWrap.classList.remove('invalid');
     remainWrap.classList.remove('invalid');
+    remain2Wrap.classList.remove('invalid');
     courtWrap.classList.remove('invalid');
 
     const priceRaw = priceEl.value.trim();
     const remainRaw = remainEl.value.trim();
+    const remain2Raw = remain2El.value.trim();
     const courtRaw = courtEl.value.trim();
 
     if (priceRaw === '' || isNaN(Number(priceRaw)) || Number(priceRaw) < 0) {
@@ -427,9 +444,21 @@
       return;
     }
 
+    const remain2 = Number(remain2Raw);
+    if (remain2Raw === '' || !Number.isFinite(remain2) || !Number.isInteger(remain2)) {
+      remain2Wrap.classList.add('invalid');
+      clearResult('第二筒剩餘請輸入整數');
+      return;
+    }
+    if (remain2 < 0 || remain2 > SECOND_COUNT) {
+      remain2Wrap.classList.add('invalid');
+      clearResult('第二筒剩餘要喺 0 至 ' + SECOND_COUNT + ' 個之間');
+      return;
+    }
+
     const price = Number(priceRaw);
     const court = (courtRaw === '' ? 0 : Number(courtRaw)) * HOURS;
-    const used = START_COUNT - remain;          // 11 - 剩餘
+    const used = (START_COUNT - remain) + (SECOND_COUNT - remain2);  // 兩筒已用
     const shuttleCost = used * price;           // 已用 × 每個波價錢
     const total = shuttleCost + court;
     const perPerson = total / PLAYERS;
@@ -446,6 +475,7 @@
   priceEl.addEventListener('input', update);
   courtEl.addEventListener('input', update);
   remainEl.addEventListener('input', update);
+  remain2El.addEventListener('input', update);
 
   const heroEl = document.getElementById('hero');
   const pickerEl = document.getElementById('playerPicker');
@@ -465,9 +495,11 @@
     priceEl.value = DEFAULT_PRICE;
     courtEl.value = DEFAULT_COURT;
     remainEl.value = '';
+    remain2El.value = DEFAULT_SECOND;
     priceWrap.classList.remove('invalid');
     courtWrap.classList.remove('invalid');
     remainWrap.classList.remove('invalid');
+    remain2Wrap.classList.remove('invalid');
     clearResult('');
     remainEl.focus();
   });
